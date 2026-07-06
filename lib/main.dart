@@ -4,14 +4,16 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:tradding_app/firebase_options.dart';
-import 'package:tradding_app/screens/login_page.dart';
 import 'package:tradding_app/services/auth_gate.dart';
+import 'package:tradding_app/services/auth_service.dart';
+import 'package:tradding_app/services/remember_me_service.dart';
 import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _applyRememberMePolicy();
 
   FlutterError.onError = (errorDetails) {
     FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
@@ -22,6 +24,14 @@ Future<void> main() async {
     return true;
   };
   runApp(const MyApp());
+}
+
+Future<void> _applyRememberMePolicy() async {
+  final rememberMe = await RememberMeService.isRememberMeEnabled();
+
+  if (!rememberMe) {
+    await AuthService.instance.logout();
+  }
 }
 
 class MyApp extends StatelessWidget {

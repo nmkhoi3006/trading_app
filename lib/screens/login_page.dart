@@ -21,18 +21,6 @@ class _LoginPageState extends State<LoginPage> {
                 Brand(),
                 SizedBox(height: AppSpacing.xxl),
                 LoginForm(),
-
-                TextButton(
-                  onPressed: () => throw Exception(),
-                  child: const Text("Throw Test Exception"),
-                ),
-
-                ElevatedButton(
-                  onPressed: () {
-                    FirebaseCrashlytics.instance.crash();
-                  },
-                  child: const Text("Crash"),
-                ),
               ],
             ),
           ),

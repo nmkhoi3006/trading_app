@@ -4,6 +4,7 @@ import 'package:tradding_app/core/constants/app_colors.dart';
 import 'package:tradding_app/core/constants/app_radius.dart';
 import 'package:tradding_app/core/constants/app_spacing.dart';
 import 'package:tradding_app/core/theme/app_text_theme.dart';
+import 'package:tradding_app/services/remember_me_service.dart';
 import 'package:tradding_app/widgets/auth/scocial_devider.dart';
 import 'package:tradding_app/widgets/auth/social_button.dart';
 import 'package:tradding_app/widgets/commons/app_button.dart';
@@ -13,14 +14,18 @@ import 'package:tradding_app/services/auth_service.dart';
 class _LoginFormState extends State<LoginForm> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool rememberMe = false;
 
   Future<void> login() async {
-    print("Login button clicked");
     try {
       await AuthService.instance.login(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
+
+      await RememberMeService.saveRememberMe(rememberMe);
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -36,6 +41,8 @@ class _LoginFormState extends State<LoginForm> {
 
       // TODO: Chuyển sang HomePage
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message ?? "Đăng nhập thất bại")),
       );
@@ -89,6 +96,23 @@ class _LoginFormState extends State<LoginForm> {
             ),
 
             SizedBox(height: AppSpacing.xl),
+
+            Row(
+              children: [
+                Checkbox(
+                  value: rememberMe,
+                  activeColor: AppColors.primary,
+                  onChanged: (value) {
+                    setState(() {
+                      rememberMe = value ?? false;
+                    });
+                  },
+                ),
+                Text("Remember me", style: AppTextStyles.label),
+              ],
+            ),
+
+            SizedBox(height: AppSpacing.md),
 
             AppButton(child: Text("Đăng nhập"), onTap: () => login()),
 
