@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "910841160860",
+    "project_id": "tradding-app-64b84",
+    "storage_bucket": "tradding-app-64b84.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:910841160860:android:3d72a96b4f2feed667f959",
+        "android_client_info": {
+          "package_name": "com.example.tradding_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB42Xoj5kuNBtFaYWIc_retiYVGAfML2RU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
