@@ -9,8 +9,21 @@ class AuthService {
 
   Stream<User?> get authState => _auth.authStateChanges();
 
-  Future<void> login({required String email, required String password}) async {
-    await _auth.signInWithEmailAndPassword(email: email, password: password);
+  Future<UserCredential> login({
+    required String email,
+    required String password,
+  }) async {
+    return _auth.signInWithEmailAndPassword(email: email, password: password);
+  }
+
+  Future<UserCredential> register({
+    required String email,
+    required String password,
+  }) {
+    return _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
   }
 
   Future<void> logout() async {

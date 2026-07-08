@@ -23,7 +23,7 @@ class AppColors {
   static const bgInputField = Color(0xFF161B22);
 
   // Text
-  static const textPrimary = Color(0xFFF8F3E8);
+  static const textPrimary = Color(0xFFF5D98A);
   static const textSecondary = Color(0xFFB8B0A1);
   static const textHint = Color(0xFF7D7668);
 

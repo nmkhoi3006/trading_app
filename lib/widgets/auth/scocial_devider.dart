@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:tradding_app/core/constants/app_colors.dart';
-import 'package:tradding_app/core/theme/app_text_theme.dart';
 
 class ScocialDevider extends StatelessWidget {
   const ScocialDevider({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
-    return Row(
+    return const Row(
       children: [
-        Expanded(child: Divider(color: AppColors.stroke, thickness: 1)),
+        Expanded(child: Divider(color: AppColors.stroke)),
 
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12),
@@ -20,7 +18,7 @@ class ScocialDevider extends StatelessWidget {
           ),
         ),
 
-        Expanded(child: Divider(color: AppColors.stroke, thickness: 1)),
+        Expanded(child: Divider(color: AppColors.stroke)),
       ],
     );
   }

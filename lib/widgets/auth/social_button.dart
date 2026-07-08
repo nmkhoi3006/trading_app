@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tradding_app/core/constants/app_colors.dart';
 import 'package:tradding_app/core/constants/app_spacing.dart';
+import 'package:tradding_app/core/theme/app_text_theme.dart';
 import 'package:tradding_app/widgets/commons/app_button.dart';
 
 class SocialButton extends StatelessWidget {
@@ -8,7 +9,6 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     return Row(
       children: [
         Expanded(
@@ -20,15 +20,15 @@ class SocialButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset('assets/logo_fb.png'),
-                SizedBox(width: 8),
-                Text("Facebook"),
+                Image.asset('assets/logo_fb.png', width: 22, height: 22),
+                const SizedBox(width: AppSpacing.xs),
+                const Text("Facebook", style: AppTextStyles.label),
               ],
             ),
           ),
         ),
 
-        SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.md),
 
         Expanded(
           child: AppButton(
@@ -39,9 +39,9 @@ class SocialButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset('assets/logo_gg.png'),
-                SizedBox(width: 8),
-                Text("Google"),
+                Image.asset('assets/logo_gg.png', width: 22, height: 22),
+                const SizedBox(width: AppSpacing.xs),
+                const Text("Google", style: AppTextStyles.label),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tradding_app/core/constants/app_colors.dart';
 import 'package:tradding_app/core/constants/app_spacing.dart';
 import 'package:tradding_app/core/theme/app_text_theme.dart';
 import 'package:tradding_app/widgets/commons/app_logo.dart';
@@ -8,22 +9,20 @@ class Brand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.center,
-
       children: [
-        SizedBox(height: AppSpacing.md),
-
         AppLogo(),
-
-        SizedBox(height: AppSpacing.sm),
-
+        SizedBox(height: AppSpacing.md),
         Text("Portfolio", style: AppTextStyles.headline),
-
+        SizedBox(height: AppSpacing.xs),
         Text(
-          "Chào mừng bạn đến với ứng dụng giao dịch chứng khoán",
-          style: AppTextStyles.label,
+          "Đăng nhập để theo dõi danh mục và giao dịch chứng khoán của bạn.",
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 14,
+            height: 1.4,
+          ),
           textAlign: TextAlign.center,
         ),
       ],

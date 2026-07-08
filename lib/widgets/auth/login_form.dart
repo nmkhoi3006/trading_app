@@ -1,52 +1,27 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:tradding_app/core/constants/app_colors.dart';
 import 'package:tradding_app/core/constants/app_radius.dart';
 import 'package:tradding_app/core/constants/app_spacing.dart';
 import 'package:tradding_app/core/theme/app_text_theme.dart';
-import 'package:tradding_app/services/remember_me_service.dart';
+import 'package:tradding_app/provider/auth_provider.dart';
 import 'package:tradding_app/widgets/auth/scocial_devider.dart';
 import 'package:tradding_app/widgets/auth/social_button.dart';
 import 'package:tradding_app/widgets/commons/app_button.dart';
 import 'package:tradding_app/widgets/commons/customer_text_field.dart';
-import 'package:tradding_app/services/auth_service.dart';
 
 class _LoginFormState extends State<LoginForm> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  bool rememberMe = false;
+  bool _isSubmitting = false;
 
-  Future<void> login() async {
-    try {
-      await AuthService.instance.login(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      );
+  @override
+  void initState() {
+    super.initState();
 
-      await RememberMeService.saveRememberMe(rememberMe);
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Đăng nhập thành công"),
-          margin: const EdgeInsets.all(16),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          elevation: 8,
-        ),
-      );
-
-      // TODO: Chuyển sang HomePage
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? "Đăng nhập thất bại")),
-      );
-    }
+    Future.microtask(() {
+      context.read<AuthProvider>().loadRememberMe();
+    });
   }
 
   @override
@@ -58,73 +33,139 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
+    final rememberMe = context.watch<AuthProvider>().rememberMe;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.card,
+        border: Border.all(color: AppColors.stroke),
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Email hoặc số điện thoại", style: AppTextStyles.label),
-
-            SizedBox(height: AppSpacing.xs),
+            const Text("Email hoặc số điện thoại", style: AppTextStyles.label),
+            const SizedBox(height: AppSpacing.xs),
 
             CustomerTextField(
               hintText: "name@example.com",
-              prefixIcon: Icons.person,
-              isPassword: false,
+              prefixIcon: Icons.person_outline,
+              keyboardType: TextInputType.emailAddress,
               controller: emailController,
             ),
 
-            SizedBox(height: AppSpacing.md),
-
-            Text("Mật khẩu", style: AppTextStyles.label),
-
-            SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.md),
+            const Text("Mật khẩu", style: AppTextStyles.label),
+            const SizedBox(height: AppSpacing.xs),
 
             CustomerTextField(
-              hintText: "Password",
-              prefixIcon: Icons.lock,
+              hintText: "Nhập mật khẩu",
+              prefixIcon: Icons.lock_outline,
               isPassword: true,
               controller: passwordController,
             ),
 
-            SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
 
             Row(
               children: [
                 Checkbox(
                   value: rememberMe,
                   activeColor: AppColors.primary,
+                  checkColor: AppColors.background,
                   onChanged: (value) {
-                    setState(() {
-                      rememberMe = value ?? false;
-                    });
+                    context.read<AuthProvider>().setRememberMe(value ?? false);
                   },
                 ),
-                Text("Remember me", style: AppTextStyles.label),
+                const Expanded(
+                  child: Text("Ghi nhớ đăng nhập", style: AppTextStyles.label),
+                ),
+                TextButton(
+                  onPressed: () {},
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text("Quên mật khẩu?"),
+                ),
               ],
             ),
 
-            SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md),
 
-            AppButton(child: Text("Đăng nhập"), onTap: () => login()),
+            AppButton(
+              onTap: _isSubmitting ? null : _handleLogin,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: AppColors.background,
+                      ),
+                    )
+                  : const Text(
+                      "Đăng nhập",
+                      style: TextStyle(
+                        color: AppColors.background,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
 
-            SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
 
-            ScocialDevider(),
+            const ScocialDevider(),
 
-            SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
 
-            SocialButton(),
+            const SocialButton(),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _handleLogin() async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showError("Vui lòng nhập email/số điện thoại và mật khẩu.");
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final auth = context.read<AuthProvider>();
+    final success = await auth.login(email: email, password: password);
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSubmitting = false;
+    });
+
+    if (!success) {
+      _showError(auth.errorMessage ?? "Đăng nhập thất bại");
+    }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(AppSpacing.md),
       ),
     );
   }
@@ -135,7 +176,6 @@ class LoginForm extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() {
-    // TODO: implement createState
     return _LoginFormState();
   }
 }
